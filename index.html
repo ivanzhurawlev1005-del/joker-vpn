@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JOKER VPN — Софт для пуша</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brandDark: '#08080A',
+                        brandCard: '#121217',
+                        jokerYellow: '#FBBF24',
+                        jokerOrange: '#F97316',
+                        jokerBlue: '#3B82F6',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #08080A; color: white; scroll-behavior: smooth; overflow-x: hidden; }
+        .joker-gradient { background: linear-gradient(90deg, #FBBF24 0%, #F97316 100%); }
+        .card-shadow:hover { box-shadow: 0 0 30px rgba(249, 115, 22, 0.15); transform: translateY(-5px); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        #toast { transform: translateX(200%); transition: transform 0.3s ease-in-out; }
+        #toast.show { transform: translateX(0); }
+    </style>
+</head>
+<body class="selection:bg-jokerOrange selection:text-black">
+
+    <!-- УВЕДОМЛЕНИЕ О ДОБАВЛЕНИИ -->
+    <div id="toast" class="fixed top-24 right-4 z-[300] bg-zinc-900 border border-jokerOrange p-4 rounded-2xl flex items-center space-x-3 shadow-2xl">
+        <div class="bg-jokerOrange text-black rounded-full p-1"><i class="fa-solid fa-check"></i></div>
+        <span class="text-sm font-bold">Товар в корзине!</span>
+    </div>
+
+    <!-- ШАПКА -->
+    <header class="sticky top-0 z-50 bg-brandDark/90 backdrop-blur-md border-b border-white/5">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex flex-col">
+                <span class="text-2xl font-black italic tracking-tighter joker-gradient bg-clip-text text-transparent uppercase">Joker VPN</span>
+                <span class="text-[10px] text-zinc-500 font-bold tracking-[0.3em] uppercase">Premium Software</span>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+ <a href="https://t.me/zakazjokerbot" target="_blank" class="hidden md:flex items-center space-x-2 text-sm font-bold text-zinc-400 hover:text-jokerOrange transition">
+                    <i class="fa-solid fa-headset"></i> <span>Поддержка</span>
+                </a>
+                <button onclick="toggleCart()" class="relative bg-zinc-900 p-3 rounded-2xl border border-white/5 hover:bg-zinc-800 transition">
+                    <i class="fa-solid fa-cart-shopping text-jokerYellow text-lg"></i>
+                    <span id="cart-count" class="absolute -top-1 -right-1 bg-jokerOrange text-white text-[10px] font-black px-1.5 py-0.5 rounded-full shadow-lg">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ГЛАВНЫЙ БАННЕР -->
+    <section class="max-w-6xl mx-auto px-4 py-12">
+        <div class="bg-zinc-900/40 border border-white/5 p-8 md:p-16 rounded-[40px] text-center md:text-left relative overflow-hidden">
+            <h1 class="text-4xl md:text-6xl font-black italic mb-6 uppercase tracking-tighter leading-none">
+                АПАЙ РАНГИ <br> <span class="joker-gradient bg-clip-text text-transparent italic">БЕЗ СЛИВОВ</span>
+            </h1>
+            <p class="text-zinc-400 text-lg max-w-xl mb-8">
+                Оптимизированные сервера и AI-скрипты для гарантированного пуша.
+            </p>
+            <div class="flex space-x-4">
+                <a href="#products" class="joker-gradient text-black px-8 py-3 rounded-xl font-black uppercase text-xs tracking-widest">В магазин</a>
+                <a href="https://t.me/jokerreputations" target="_blank" class="bg-zinc-800 px-8 py-3 rounded-xl font-black uppercase text-xs tracking-widest border border-white/5">Отзывы</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ПРОДУКТЫ -->
+    <section id="products" class="max-w-6xl mx-auto px-4 py-16">
+        <h2 class="text-2xl font-black italic uppercase tracking-widest text-center mb-12">Наши товары</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8" id="grid">
+            <!-- Сюда вставятся карточки из JS -->
+        </div>
+    </section>
+
+    <!-- КОРЗИНА -->
+    <div id="cart-modal" class="fixed inset-0 bg-black/95 backdrop-blur-xl z-[100] hidden flex-col p-6 overflow-y-auto">
+        <div class="max-w-xl mx-auto w-full">
+            <div class="flex justify-between items-center mb-12">
+                <h2 class="text-3xl font-black italic uppercase text-jokerYellow">Корзина</h2>
+                <button onclick="toggleCart()" class="text-white text-5xl">&times;</button>
+            </div>
+            <div id="cart-list" class="space-y-4 mb-12">
+                <!-- Список товаров -->
+            </div>
+            <div class="border-t border-white/10 pt-8">
+                <div class="flex justify-between text-2xl font-black italic uppercase mb-8">
+                    <span>Итого:</span>
+                    <span id="cart-total" class="text-jokerOrange">0 ₽</span>
+                </div>
+                <button onclick="openPayment()" class="w-full joker-gradient text-black py-5 rounded-2xl font-black uppercase tracking-widest">Перейти к оплате</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ОКНО ОПЛАТЫ -->
+    <div id="payment-modal" class="fixed inset-0 bg-black/95 z-[200] hidden items-center justify-center p-6">
+        <div class="bg-brandCard border border-white/5 w-full max-w-lg rounded-[40px] p-8 text-center space-y-6">
+            <h2 class="text-2xl font-black uppercase text-jokerYellow italic tracking-tighter">Реквизиты</h2>
+            <div class="space-y-4">
+                <div class="bg-zinc-
+900 p-4 rounded-2xl border border-white/5">
+                    <p class="text-[10px] text-zinc-500 font-black uppercase mb-1">Тинькофф 💳</p>
+                    <p class="text-lg font-mono">2200 7019 7578 5939</p>
+                </div>
+                <div class="bg-zinc-900 p-4 rounded-2xl border border-white/5">
+                    <p class="text-[10px] text-zinc-500 font-black uppercase mb-1">Озон Банк 🛍</p>
+                    <p class="text-lg font-mono">2204 2402 6063 6107</p>
+                </div>
+            </div>
+            <p class="text-sm font-bold">Получатель: Иван Ж.</p>
+            <a href="https://t.me/zakazjokerbot" target="_blank" class="block w-full bg-white text-black py-4 rounded-2xl font-black uppercase tracking-widest text-xs">Отправить чек в бот</a>
+            <button onclick="closePayment()" class="text-zinc-500 text-xs font-bold uppercase">Назад</button>
+        </div>
+    </div>
+
+    <footer class="py-12 text-center text-zinc-700 text-sm">
+        <div class="mb-4 flex justify-center space-x-6 text-xs font-bold uppercase tracking-widest">
+            <a href="https://t.me/zakazjokerbot" target="_blank" class="hover:text-jokerOrange">Поддержка</a>
+            <a href="https://t.me/jokerreputations" target="_blank" class="hover:text-jokerYellow">Отзывы</a>
+        </div>
+        <p class="text-[10px] font-bold uppercase tracking-[0.5em]">© 2026 Joker VPN Software</p>
+    </footer>
+
+    <script>
+        const products = [
+            { id: 1, name: "Medium VPN", price: 149, stars: 200, icon: "fa-bolt", desc: "Анти-бот система для Соло ШД и Трио режимов. Текстовая инструкция включена." },
+            { id: 2, name: "Joker Bot Finder", price: 249, stars: 300, icon: "fa-magnifying-glass", desc: "Апай 3-и праймы без сливов. Личная программа с АФК противниками." },
+            { id: 3, name: "Joker Script AI", price: 549, stars: 499, icon: "fa-robot", desc: "AI-зрение, авто-атака и пуш 24/7. Полная автоматизация игры на ПК." }
+        ];
+
+        let cart = [];
+
+        // 1. Отрисовка товаров
+        function render() {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = ''; // Очистка
+            products.forEach(p => {
+                grid.innerHTML += `
+                    <div class="bg-brandCard border border-white/5 p-8 rounded-[35px] flex flex-col justify-between card-shadow transition-all duration-300">
+                        <div class="space-y-4">
+                            <div class="w-12 h-12 rounded-xl joker-gradient flex items-center justify-center text-black shadow-lg">
+                                <i class="fa-solid ${p.icon} text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-black italic uppercase">${p.name}</h3>
+                            <p class="text-zinc-500 text-xs leading-relaxed">${p.desc}</p>
+                            <div class="pt-2">
+                                <span class="text-2xl font-black text-white">${p.price}₽</span>
+                                <span class="text-jokerBlue font-bold ml-2">/ ${p.stars} ⭐️</span>
+                            </div>
+                        </div>
+                        <button onclick="addToCart(${p.id})" class="mt-8 w-full bg-zinc-800 hover:bg-white hover:text-black py-4 rounded-xl font-black uppercase text-[10px] tracking-widest transition duration-300">В корзину</button>
+                    </div>
+                `;
+            });
+        }
+
+        // 2. Добавление в корзину
+        window.addToCart = function(id) {
+            const product = products.find(p => p.id === id);
+            if (product) {
+                cart.push(product);
+                updateUI();
+                sho
+wToast();
+            }
+        };
+
+        // 3. Обновление интерфейса корзины
+        function updateUI() {
+            document.getElementById('cart-count').innerText = cart.length;
+            const list = document.getElementById('cart-list');
+            list.innerHTML = "";
+            let total = 0;
+            
+            cart.forEach((item, index) => {
+                total += item.price;
+                list.innerHTML += `
+                    <div class="flex justify-between items-center bg-zinc-900 p-5 rounded-2xl border border-white/5">
+                        <span class="font-bold italic uppercase text-sm">${item.name}</span>
+                        <div class="flex items-center space-x-4">
+                            <span class="text-jokerYellow font-bold">${item.price} ₽</span>
+                            <button onclick="removeFromCart(${index})" class="text-zinc-600 hover:text-red-500 text-xl">&times;</button>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('cart-total').innerText = total + " ₽";
+        }
+
+        window.removeFromCart = function(index) {
+            cart.splice(index, 1);
+            updateUI();
+        };
+
+        function showToast() {
+            const t = document.getElementById('toast');
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        window.toggleCart = function() {
+            const m = document.getElementById('cart-modal');
+            m.classList.toggle('hidden');
+            m.classList.toggle('flex');
+        };
+
+        window.openPayment = function() {
+            if(cart.length === 0) return alert("Корзина пуста!");
+            document.getElementById('payment-modal').classList.remove('hidden');
+            document.getElementById('payment-modal').classList.add('flex');
+        };
+
+        window.closePayment = function() {
+            document.getElementById('payment-modal').classList.add('hidden');
+            document.getElementById('payment-modal').classList.remove('flex');
+        };
+
+        // Запуск при загрузке окна
+        window.onload = render;
+    </script>
+</body>
+</html>
